@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neuma Calc</title>
+    <style>
+      :root {
+        --white: #ffffff;
+        --paper: #f7fbff;
+        --blue-ice: #edf7ff;
+        --blue-soft: #dcefff;
+        --blue-mist: #c7e3ff;
+        --blue-mid: #69aef7;
+        --blue: #2f7fda;
+        --blue-deep: #0e5fb7;
+        --blue-ink: #083d79;
+        --blue-ice-rgb: 237, 247, 255;
+        --blue-soft-rgb: 220, 239, 255;
+        --blue-mid-rgb: 105, 174, 247;
+        --blue-rgb: 47, 127, 218;
+        --blue-deep-rgb: 14, 95, 183;
+        --blue-shadow-rgb: 31, 103, 180;
+        --blue-shadow-strong-rgb: 12, 82, 160;
+        --shadow-blue: rgba(var(--blue-shadow-rgb), 0.2);
+        --shadow-blue-strong: rgba(var(--blue-shadow-strong-rgb), 0.28);
+        --shadow-white: rgba(255, 255, 255, 0.98);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100svh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 18% 16%, var(--white) 0 18%, transparent 32%),
+          radial-gradient(circle at 82% 10%, var(--paper) 0 14%, transparent 28%),
+          linear-gradient(145deg, var(--white), var(--paper) 48%, var(--white));
+        color: var(--blue-ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      .theme-palette {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 22px;
+        background: linear-gradient(145deg, var(--white), var(--paper));
+        box-shadow:
+          14px 16px 28px rgba(var(--blue-shadow-rgb), 0.16),
+          -12px -12px 24px var(--shadow-white),
+          inset 1px 1px 2px rgba(255, 255, 255, 0.88),
+          inset -1px -1px 3px rgba(var(--blue-shadow-rgb), 0.08);
+      }
+
+      .theme-swatch {
+        width: 30px;
+        height: 30px;
+        min-height: 0;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background:
+          linear-gradient(145deg, rgba(255, 255, 255, 0.5), transparent 48%),
+          var(--swatch);
+        box-shadow:
+          5px 6px 10px rgba(var(--swatch-shadow), 0.28),
+          -5px -5px 10px rgba(255, 255, 255, 0.9),
+          inset 1px 1px 2px rgba(255, 255, 255, 0.58),
+          inset -1px -1px 3px rgba(var(--swatch-shadow), 0.22);
+      }
+
+      .theme-swatch:hover {
+        transform: translate(-1px, -1px);
+        box-shadow:
+          7px 8px 12px rgba(var(--swatch-shadow), 0.32),
+          -6px -6px 12px rgba(255, 255, 255, 0.92),
+          inset 1px 1px 2px rgba(255, 255, 255, 0.62),
+          inset -1px -1px 3px rgba(var(--swatch-shadow), 0.24);
+      }
+
+      .theme-swatch:active,
+      .theme-swatch.is-selected,
+      .theme-swatch[aria-pressed="true"] {
+        transform: translate(1px, 1px);
+        box-shadow:
+          inset 6px 7px 12px rgba(var(--swatch-shadow), 0.36),
+          inset -5px -5px 10px rgba(255, 255, 255, 0.58),
+          2px 2px 5px rgba(var(--swatch-shadow), 0.14);
+      }
+
+      .calculator {
+        width: min(100%, 412px);
+        padding: 22px;
+        border-radius: 32px;
+        background: linear-gradient(145deg, var(--white), var(--paper));
+        box-shadow:
+          22px 22px 44px var(--shadow-blue),
+          -18px -18px 42px var(--shadow-white);
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 4px 4px 18px;
+      }
+
+      .brand {
+        display: grid;
+        gap: 2px;
+      }
+
+      .brand-name {
+        margin: 0;
+        color: var(--blue-deep);
+        font-size: 1.05rem;
+        line-height: 1.1;
+        letter-spacing: 0;
+        font-weight: 800;
+      }
+
+      .brand-state {
+        color: var(--blue);
+        font-size: 0.76rem;
+        line-height: 1.3;
+        font-weight: 700;
+      }
+
+      .mode-dot {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, var(--blue-soft), var(--white));
+        box-shadow:
+          inset 7px 7px 14px rgba(var(--blue-shadow-rgb), 0.14),
+          inset -7px -7px 14px var(--shadow-white),
+          8px 8px 18px rgba(var(--blue-shadow-rgb), 0.14);
+      }
+
+      .display {
+        min-height: 148px;
+        display: grid;
+        align-content: end;
+        gap: 12px;
+        padding: 22px;
+        border-radius: 26px;
+        background: var(--blue-ice);
+        box-shadow:
+          inset 11px 11px 22px rgba(var(--blue-shadow-rgb), 0.15),
+          inset -11px -11px 22px var(--shadow-white);
+      }
+
+      .expression {
+        min-height: 1.5rem;
+        color: var(--blue);
+        font-size: 0.95rem;
+        line-height: 1.35;
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+
+      .result {
+        min-height: 4.4rem;
+        color: var(--blue-ink);
+        font-size: 3rem;
+        line-height: 1.05;
+        text-align: right;
+        font-weight: 800;
+        letter-spacing: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .keys {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 20px;
+      }
+
+      button {
+        appearance: none;
+        width: 100%;
+        aspect-ratio: 1;
+        border: 0;
+        border-radius: 17px;
+        color: var(--blue-deep);
+        background:
+          linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(var(--blue-ice-rgb), 0.76)),
+          var(--blue-ice);
+        box-shadow:
+          1px 1px 2px rgba(var(--blue-shadow-rgb), 0.18),
+          12px 15px 22px rgba(var(--blue-shadow-strong-rgb), 0.22),
+          -12px -12px 22px rgba(255, 255, 255, 0.94),
+          inset 2px 2px 4px rgba(255, 255, 255, 0.82),
+          inset -2px -2px 5px rgba(var(--blue-shadow-rgb), 0.1);
+        cursor: pointer;
+        font: inherit;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: 0;
+        transition:
+          transform 150ms ease,
+          box-shadow 150ms ease,
+          color 150ms ease,
+          background 150ms ease;
+      }
+
+      button:hover {
+        transform: translate(-1px, -2px);
+        color: var(--blue-ink);
+        box-shadow:
+          1px 1px 2px rgba(var(--blue-shadow-rgb), 0.2),
+          15px 18px 26px rgba(var(--blue-shadow-strong-rgb), 0.26),
+          -14px -14px 24px rgba(255, 255, 255, 0.96),
+          inset 2px 2px 4px rgba(255, 255, 255, 0.88),
+          inset -2px -2px 5px rgba(var(--blue-shadow-rgb), 0.12);
+      }
+
+      button:active,
+      button.is-pressed {
+        transform: translate(1px, 1px);
+        background: var(--blue-ice);
+        box-shadow:
+          inset 9px 10px 16px rgba(var(--blue-shadow-strong-rgb), 0.2),
+          inset -8px -8px 14px rgba(255, 255, 255, 0.96),
+          2px 2px 5px rgba(var(--blue-shadow-rgb), 0.12);
+      }
+
+      button:focus-visible {
+        outline: 3px solid var(--blue-mid);
+        outline-offset: 4px;
+      }
+
+      .key-soft {
+        color: var(--blue);
+        background:
+          linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(var(--blue-soft-rgb), 0.72)),
+          var(--blue-ice);
+      }
+
+      .key-operator {
+        color: var(--white);
+        background:
+          linear-gradient(145deg, rgba(var(--blue-mid-rgb), 0.96), rgba(var(--blue-deep-rgb), 0.96)),
+          var(--blue-deep);
+        box-shadow:
+          1px 1px 2px rgba(var(--blue-deep-rgb), 0.22),
+          12px 15px 22px rgba(var(--blue-shadow-strong-rgb), 0.3),
+          -12px -12px 22px rgba(255, 255, 255, 0.88),
+          inset 2px 2px 4px rgba(255, 255, 255, 0.28),
+          inset -2px -2px 5px rgba(var(--blue-deep-rgb), 0.18);
+      }
+
+      .key-operator:active,
+      .key-operator.is-pressed {
+        background: var(--blue-deep);
+        box-shadow:
+          inset 9px 10px 16px rgba(var(--blue-deep-rgb), 0.32),
+          inset -8px -8px 14px rgba(255, 255, 255, 0.2),
+          2px 2px 5px rgba(var(--blue-shadow-rgb), 0.18);
+      }
+
+      .key-equals {
+        color: var(--white);
+        background: linear-gradient(145deg, var(--blue), var(--blue-deep));
+      }
+
+      .key-zero {
+        grid-column: span 2;
+        aspect-ratio: auto;
+        min-height: 74px;
+      }
+
+      @media (max-width: 430px) {
+        body {
+          padding: 14px;
+        }
+
+        .theme-palette {
+          top: 14px;
+          right: 14px;
+          gap: 9px;
+          padding: 10px;
+          border-radius: 18px;
+        }
+
+        .theme-swatch {
+          width: 25px;
+          height: 25px;
+        }
+
+        .calculator {
+          padding: 18px;
+          border-radius: 28px;
+        }
+
+        .display {
+          min-height: 132px;
+          padding: 20px;
+          border-radius: 24px;
+        }
+
+        .result {
+          min-height: 3.7rem;
+          font-size: 2.45rem;
+        }
+
+        .keys {
+          gap: 11px;
+        }
+
+        button {
+          border-radius: 15px;
+          font-size: 1.18rem;
+        }
+
+        .key-zero {
+          min-height: 66px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="theme-palette" aria-label="主题色切换">
+      <button
+        class="theme-swatch is-selected"
+        type="button"
+        data-theme="sky"
+        aria-label="天空蓝"
+        aria-pressed="true"
+        style="--swatch: #2f7fda; --swatch-shadow: 31, 103, 180"
+      ></button>
+      <button
+        class="theme-swatch"
+        type="button"
+        data-theme="azure"
+        aria-label="亮蓝"
+        aria-pressed="false"
+        style="--swatch: #248cf0; --swatch-shadow: 18, 104, 210"
+      ></button>
+      <button
+        class="theme-swatch"
+        type="button"
+        data-theme="cobalt"
+        aria-label="钴蓝"
+        aria-pressed="false"
+        style="--swatch: #315fd6; --swatch-shadow: 38, 76, 174"
+      ></button>
+      <button
+        class="theme-swatch"
+        type="button"
+        data-theme="navy"
+        aria-label="深海蓝"
+        aria-pressed="false"
+        style="--swatch: #174b9a; --swatch-shadow: 14, 57, 129"
+      ></button>
+      <button
+        class="theme-swatch"
+        type="button"
+        data-theme="orange"
+        aria-label="橙色"
+        aria-pressed="false"
+        style="--swatch: #f28a1d; --swatch-shadow: 191, 92, 12"
+      ></button>
+      <button
+        class="theme-swatch"
+        type="button"
+        data-theme="green"
+        aria-label="绿色"
+        aria-pressed="false"
+        style="--swatch: #22a06b; --swatch-shadow: 20, 116, 78"
+      ></button>
+      <button
+        class="theme-swatch"
+        type="button"
+        data-theme="black"
+        aria-label="黑色"
+        aria-pressed="false"
+        style="--swatch: #30343b; --swatch-shadow: 42, 46, 53"
+      ></button>
+    </nav>
+
+    <main class="calculator" aria-label="计算器">
+      <div class="topbar">
+        <div class="brand">
+          <h1 class="brand-name">Neuma Calc</h1>
+          <div class="brand-state" id="status">输入表达式</div>
+        </div>
+        <div class="mode-dot" aria-hidden="true"></div>
+      </div>
+
+      <section class="display" aria-live="polite">
+        <div class="expression" id="expression">0</div>
+        <div class="result" id="result">0</div>
+      </section>
+
+      <section class="keys" aria-label="按键区">
+        <button class="key-soft" type="button" data-action="clear">AC</button>
+        <button class="key-soft" type="button" data-action="sign">±</button>
+        <button class="key-soft" type="button" data-action="percent">%</button>
+        <button class="key-operator" type="button" data-value="/">÷</button>
+
+        <button type="button" data-value="7">7</button>
+        <button type="button" data-value="8">8</button>
+        <button type="button" data-value="9">9</button>
+        <button class="key-operator" type="button" data-value="*">×</button>
+
+        <button type="button" data-value="4">4</button>
+        <button type="button" data-value="5">5</button>
+        <button type="button" data-value="6">6</button>
+        <button class="key-operator" type="button" data-value="-">−</button>
+
+        <button type="button" data-value="1">1</button>
+        <button type="button" data-value="2">2</button>
+        <button type="button" data-value="3">3</button>
+        <button class="key-operator" type="button" data-value="+">+</button>
+
+        <button class="key-zero" type="button" data-value="0">0</button>
+        <button type="button" data-value=".">.</button>
+        <button class="key-operator key-equals" type="button" data-action="calculate">=</button>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const THEMES = Object.freeze({
+          sky: Object.freeze({
+            name: "sky",
+            blueIce: "#edf7ff",
+            blueSoft: "#dcefff",
+            blueMist: "#c7e3ff",
+            blueMid: "#69aef7",
+            blue: "#2f7fda",
+            blueDeep: "#0e5fb7",
+            blueInk: "#083d79",
+            blueIceRgb: "237, 247, 255",
+            blueSoftRgb: "220, 239, 255",
+            blueMidRgb: "105, 174, 247",
+            blueRgb: "47, 127, 218",
+            blueDeepRgb: "14, 95, 183",
+            blueShadowRgb: "31, 103, 180",
+            blueShadowStrongRgb: "12, 82, 160",
+          }),
+          azure: Object.freeze({
+            name: "azure",
+            blueIce: "#edf8ff",
+            blueSoft: "#d9efff",
+            blueMist: "#bfe2ff",
+            blueMid: "#5bb6ff",
+            blue: "#248cf0",
+            blueDeep: "#1268c8",
+            blueInk: "#064783",
+            blueIceRgb: "237, 248, 255",
+            blueSoftRgb: "217, 239, 255",
+            blueMidRgb: "91, 182, 255",
+            blueRgb: "36, 140, 240",
+            blueDeepRgb: "18, 104, 200",
+            blueShadowRgb: "18, 104, 210",
+            blueShadowStrongRgb: "10, 82, 176",
+          }),
+          cobalt: Object.freeze({
+            name: "cobalt",
+            blueIce: "#f0f5ff",
+            blueSoft: "#dee8ff",
+            blueMist: "#c9d8ff",
+            blueMid: "#6b8cff",
+            blue: "#315fd6",
+            blueDeep: "#2448b7",
+            blueInk: "#17347d",
+            blueIceRgb: "240, 245, 255",
+            blueSoftRgb: "222, 232, 255",
+            blueMidRgb: "107, 140, 255",
+            blueRgb: "49, 95, 214",
+            blueDeepRgb: "36, 72, 183",
+            blueShadowRgb: "38, 76, 174",
+            blueShadowStrongRgb: "28, 58, 150",
+          }),
+          navy: Object.freeze({
+            name: "navy",
+            blueIce: "#eef5ff",
+            blueSoft: "#dbe9fb",
+            blueMist: "#c4d9f4",
+            blueMid: "#4f86d8",
+            blue: "#174b9a",
+            blueDeep: "#103a7d",
+            blueInk: "#092b60",
+            blueIceRgb: "238, 245, 255",
+            blueSoftRgb: "219, 233, 251",
+            blueMidRgb: "79, 134, 216",
+            blueRgb: "23, 75, 154",
+            blueDeepRgb: "16, 58, 125",
+            blueShadowRgb: "14, 57, 129",
+            blueShadowStrongRgb: "8, 43, 104",
+          }),
+          orange: Object.freeze({
+            name: "orange",
+            blueIce: "#fff4e8",
+            blueSoft: "#ffe6c7",
+            blueMist: "#ffd39c",
+            blueMid: "#ffb455",
+            blue: "#f28a1d",
+            blueDeep: "#c85f0f",
+            blueInk: "#7a3708",
+            blueIceRgb: "255, 244, 232",
+            blueSoftRgb: "255, 230, 199",
+            blueMidRgb: "255, 180, 85",
+            blueRgb: "242, 138, 29",
+            blueDeepRgb: "200, 95, 15",
+            blueShadowRgb: "191, 92, 12",
+            blueShadowStrongRgb: "154, 69, 6",
+          }),
+          green: Object.freeze({
+            name: "green",
+            blueIce: "#eefaf4",
+            blueSoft: "#d6f1e4",
+            blueMist: "#bde6d4",
+            blueMid: "#68c99a",
+            blue: "#22a06b",
+            blueDeep: "#14744e",
+            blueInk: "#0b4d36",
+            blueIceRgb: "238, 250, 244",
+            blueSoftRgb: "214, 241, 228",
+            blueMidRgb: "104, 201, 154",
+            blueRgb: "34, 160, 107",
+            blueDeepRgb: "20, 116, 78",
+            blueShadowRgb: "20, 116, 78",
+            blueShadowStrongRgb: "10, 82, 55",
+          }),
+          black: Object.freeze({
+            name: "black",
+            blueIce: "#f3f5f7",
+            blueSoft: "#e4e8ed",
+            blueMist: "#cfd5dd",
+            blueMid: "#6c7480",
+            blue: "#30343b",
+            blueDeep: "#1d2026",
+            blueInk: "#111318",
+            blueIceRgb: "243, 245, 247",
+            blueSoftRgb: "228, 232, 237",
+            blueMidRgb: "108, 116, 128",
+            blueRgb: "48, 52, 59",
+            blueDeepRgb: "29, 32, 38",
+            blueShadowRgb: "42, 46, 53",
+            blueShadowStrongRgb: "22, 25, 30",
+          }),
+        });
+
+        const OPERATOR_SET = new Set(["+", "-", "*", "/"]);
+        const DISPLAY_OPERATOR_MAP = {
+          "*": "×",
+          "/": "÷",
+          "-": "−",
+        };
+
+        function getTheme(themeName) {
+          return THEMES[themeName] || THEMES.sky;
+        }
+
+        function getThemeNames() {
+          return Object.keys(THEMES);
+        }
+
+        function applyTheme(themeName, root) {
+          const theme = getTheme(themeName);
+          const targetRoot = root || (typeof document !== "undefined" ? document.documentElement : null);
+
+          if (!targetRoot) {
+            return theme.name;
+          }
+
+          targetRoot.dataset.theme = theme.name;
+          targetRoot.style.setProperty("--blue-ice", theme.blueIce);
+          targetRoot.style.setProperty("--blue-soft", theme.blueSoft);
+          targetRoot.style.setProperty("--blue-mist", theme.blueMist);
+          targetRoot.style.setProperty("--blue-mid", theme.blueMid);
+          targetRoot.style.setProperty("--blue", theme.blue);
+          targetRoot.style.setProperty("--blue-deep", theme.blueDeep);
+          targetRoot.style.setProperty("--blue-ink", theme.blueInk);
+          targetRoot.style.setProperty("--blue-ice-rgb", theme.blueIceRgb);
+          targetRoot.style.setProperty("--blue-soft-rgb", theme.blueSoftRgb);
+          targetRoot.style.setProperty("--blue-mid-rgb", theme.blueMidRgb);
+          targetRoot.style.setProperty("--blue-rgb", theme.blueRgb);
+          targetRoot.style.setProperty("--blue-deep-rgb", theme.blueDeepRgb);
+          targetRoot.style.setProperty("--blue-shadow-rgb", theme.blueShadowRgb);
+          targetRoot.style.setProperty("--blue-shadow-strong-rgb", theme.blueShadowStrongRgb);
+          return theme.name;
+        }
+
+        function setSelectedThemeButton(themeName) {
+          document.querySelectorAll(".theme-swatch").forEach((button) => {
+            const isSelected = button.dataset.theme === themeName;
+            button.classList.toggle("is-selected", isSelected);
+            button.setAttribute("aria-pressed", String(isSelected));
+          });
+        }
+
+        function setupThemePalette() {
+          const palette = document.querySelector(".theme-palette");
+
+          if (!palette) {
+            return;
+          }
+
+          let initialTheme = "sky";
+
+          try {
+            initialTheme = window.localStorage.getItem("neuma-calc-theme") || initialTheme;
+          } catch (error) {
+            initialTheme = "sky";
+          }
+
+          const activeTheme = applyTheme(initialTheme);
+          setSelectedThemeButton(activeTheme);
+
+          palette.addEventListener("click", (event) => {
+            const button = event.target.closest(".theme-swatch");
+
+            if (!button) {
+              return;
+            }
+
+            const nextTheme = applyTheme(button.dataset.theme);
+            setSelectedThemeButton(nextTheme);
+
+            try {
+              window.localStorage.setItem("neuma-calc-theme", nextTheme);
+            } catch (error) {
+              return;
+            }
+          });
+        }
+
+        function normalizeExpression(input) {
+          return String(input)
+            .replaceAll("×", "*")
+            .replaceAll("÷", "/")
+            .replaceAll("−", "-")
+            .replace(/\s+/g, "");
+        }
+
+        function tokenize(input) {
+          const expression = normalizeExpression(input);
+          const tokens = [];
+          let index = 0;
+
+          while (index < expression.length) {
+            const char = expression[index];
+
+            if ((char >= "0" && char <= "9") || char === ".") {
+              let numberText = "";
+              let dotCount = 0;
+
+              while (index < expression.length) {
+                const current = expression[index];
+                const isDigit = current >= "0" && current <= "9";
+                if (!isDigit && current !== ".") {
+                  break;
+                }
+                if (current === ".") {
+                  dotCount += 1;
+                }
+                if (dotCount > 1) {
+                  throw new Error("Invalid number");
+                }
+                numberText += current;
+                index += 1;
+              }
+
+              if (numberText === ".") {
+                throw new Error("Invalid number");
+              }
+
+              tokens.push({ type: "number", value: Number(numberText) });
+              continue;
+            }
+
+            if (OPERATOR_SET.has(char) || char === "(" || char === ")" || char === "%") {
+              tokens.push({ type: char, value: char });
+              index += 1;
+              continue;
+            }
+
+            throw new Error("Invalid expression");
+          }
+
+          return tokens;
+        }
+
+        function createParser(tokens) {
+          let position = 0;
+
+          function peek() {
+            return tokens[position];
+          }
+
+          function match(type) {
+            if (peek() && peek().type === type) {
+              position += 1;
+              return true;
+            }
+            return false;
+          }
+
+          function parseExpression() {
+            let value = parseTerm();
+
+            while (peek() && (peek().type === "+" || peek().type === "-")) {
+              const operator = peek().type;
+              position += 1;
+              const nextValue = parseTerm();
+              value = operator === "+" ? value + nextValue : value - nextValue;
+            }
+
+            return value;
+          }
+
+          function parseTerm() {
+            let value = parseFactor();
+
+            while (peek() && (peek().type === "*" || peek().type === "/")) {
+              const operator = peek().type;
+              position += 1;
+              const nextValue = parseFactor();
+
+              if (operator === "/" && Math.abs(nextValue) < Number.EPSILON) {
+                throw new Error("Cannot divide by zero");
+              }
+
+              value = operator === "*" ? value * nextValue : value / nextValue;
+            }
+
+            return value;
+          }
+
+          function parseFactor() {
+            let value;
+
+            if (match("-")) {
+              value = -parseFactor();
+            } else if (match("(")) {
+              value = parseExpression();
+              if (!match(")")) {
+                throw new Error("Invalid expression");
+              }
+            } else if (peek() && peek().type === "number") {
+              value = peek().value;
+              position += 1;
+            } else {
+              throw new Error("Invalid expression");
+            }
+
+            while (match("%")) {
+              value /= 100;
+            }
+
+            return value;
+          }
+
+          return {
+            parseExpression,
+            isAtEnd() {
+              return position === tokens.length;
+            },
+          };
+        }
+
+        function formatNumber(value) {
+          if (!Number.isFinite(value)) {
+            throw new Error("Invalid result");
+          }
+
+          const cleanValue = Math.abs(value) < Number.EPSILON ? 0 : value;
+          const rounded = Math.round((cleanValue + Number.EPSILON) * 1e12) / 1e12;
+          return String(Number.parseFloat(rounded.toFixed(12)));
+        }
+
+        function evaluateExpression(input) {
+          const expression = normalizeExpression(input);
+          if (!expression) {
+            throw new Error("Invalid expression");
+          }
+
+          const parser = createParser(tokenize(expression));
+          const value = parser.parseExpression();
+
+          if (!parser.isAtEnd()) {
+            throw new Error("Invalid expression");
+          }
+
+          return formatNumber(value);
+        }
+
+        function toggleSign(input) {
+          const expression = String(input || "0");
+          const match = expression.match(/(\d*\.?\d+)(%)?$/);
+
+          if (!match) {
+            return expression;
+          }
+
+          const numberStart = match.index;
+          const signIndex = numberStart - 1;
+          const hasUnaryMinus =
+            expression[signIndex] === "-" &&
+            (signIndex === 0 || OPERATOR_SET.has(expression[signIndex - 1]) || expression[signIndex - 1] === "(");
+
+          if (hasUnaryMinus) {
+            return expression.slice(0, signIndex) + expression.slice(numberStart);
+          }
+
+          return expression.slice(0, numberStart) + "-" + expression.slice(numberStart);
+        }
+
+        function percent(input) {
+          const expression = String(input || "0");
+          const match = expression.match(/-?\d*\.?\d+$/);
+
+          if (!match) {
+            return expression;
+          }
+
+          const start = match.index;
+          const value = Number(match[0]);
+          return expression.slice(0, start) + formatNumber(value / 100);
+        }
+
+        function formatDisplay(input) {
+          return String(input)
+            .split("")
+            .map((char) => DISPLAY_OPERATOR_MAP[char] || char)
+            .join("");
+        }
+
+        function setupCalculator() {
+          const expressionNode = document.getElementById("expression");
+          const resultNode = document.getElementById("result");
+          const statusNode = document.getElementById("status");
+          const buttons = Array.from(document.querySelectorAll(".keys button"));
+          const state = {
+            expression: "0",
+            lastExpression: "",
+            justCalculated: false,
+            hasError: false,
+          };
+
+          function currentNumberHasDot() {
+            const match = state.expression.match(/(\d*\.?\d*)$/);
+            return Boolean(match && match[0].includes("."));
+          }
+
+          function setExpression(nextExpression) {
+            state.expression = nextExpression || "0";
+            state.hasError = false;
+          }
+
+          function render() {
+            expressionNode.textContent = state.lastExpression
+              ? formatDisplay(state.lastExpression)
+              : formatDisplay(state.expression);
+            resultNode.textContent = state.hasError ? "Error" : formatDisplay(state.expression);
+            statusNode.textContent = state.hasError ? "无法计算" : "输入表达式";
+          }
+
+          function reset() {
+            state.expression = "0";
+            state.lastExpression = "";
+            state.justCalculated = false;
+            state.hasError = false;
+            render();
+          }
+
+          function appendValue(value) {
+            if (state.hasError) {
+              reset();
+            }
+
+            const isOperator = OPERATOR_SET.has(value);
+
+            if (state.justCalculated) {
+              state.lastExpression = "";
+              state.justCalculated = false;
+              if (!isOperator) {
+                state.expression = "0";
+              }
+            }
+
+            if (isOperator) {
+              if (OPERATOR_SET.has(state.expression.at(-1))) {
+                setExpression(state.expression.slice(0, -1) + value);
+              } else {
+                setExpression(state.expression + value);
+              }
+              render();
+              return;
+            }
+
+            if (value === "." && currentNumberHasDot()) {
+              return;
+            }
+
+            if (state.expression === "0" && value !== ".") {
+              setExpression(value);
+            } else {
+              setExpression(state.expression + value);
+            }
+
+            render();
+          }
+
+          function calculate() {
+            try {
+              const previous = state.expression;
+              const result = evaluateExpression(previous);
+              state.expression = result;
+              state.lastExpression = previous + "=";
+              state.justCalculated = true;
+              state.hasError = false;
+            } catch (error) {
+              state.lastExpression = state.expression;
+              state.hasError = true;
+              state.justCalculated = false;
+              statusNode.textContent = error.message;
+            }
+            render();
+          }
+
+          function backspace() {
+            if (state.hasError || state.justCalculated) {
+              reset();
+              return;
+            }
+
+            setExpression(state.expression.length > 1 ? state.expression.slice(0, -1) : "0");
+            render();
+          }
+
+          function handleAction(action) {
+            if (action === "clear") {
+              reset();
+              return;
+            }
+
+            if (action === "calculate") {
+              calculate();
+              return;
+            }
+
+            if (action === "sign") {
+              setExpression(toggleSign(state.expression));
+              render();
+              return;
+            }
+
+            if (action === "percent") {
+              setExpression(percent(state.expression));
+              render();
+            }
+          }
+
+          function flashButton(button) {
+            button.classList.add("is-pressed");
+            window.setTimeout(() => button.classList.remove("is-pressed"), 120);
+          }
+
+          buttons.forEach((button) => {
+            button.addEventListener("click", () => {
+              const value = button.dataset.value;
+              const action = button.dataset.action;
+              flashButton(button);
+
+              if (value) {
+                appendValue(value);
+                return;
+              }
+
+              handleAction(action);
+            });
+          });
+
+          window.addEventListener("keydown", (event) => {
+            const keyMap = {
+              Enter: "calculate",
+              "=": "calculate",
+              Escape: "clear",
+              Backspace: "backspace",
+              "%": "percent",
+            };
+
+            if ((event.key >= "0" && event.key <= "9") || event.key === ".") {
+              event.preventDefault();
+              appendValue(event.key);
+              return;
+            }
+
+            if (OPERATOR_SET.has(event.key)) {
+              event.preventDefault();
+              appendValue(event.key);
+              return;
+            }
+
+            if (keyMap[event.key]) {
+              event.preventDefault();
+              if (keyMap[event.key] === "backspace") {
+                backspace();
+              } else {
+                handleAction(keyMap[event.key]);
+              }
+            }
+          });
+
+          reset();
+        }
+
+        window.CalculatorCore = {
+          evaluateExpression,
+          toggleSign,
+          percent,
+          tokenize,
+        };
+
+        window.ThemeCore = {
+          applyTheme,
+          getTheme,
+          getThemeNames,
+        };
+
+        if (typeof document !== "undefined") {
+          window.addEventListener("DOMContentLoaded", () => {
+            setupThemePalette();
+            setupCalculator();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
